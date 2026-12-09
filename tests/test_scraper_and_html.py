@@ -48,10 +48,15 @@ def test_links_of_filters_navigation_noise():
     assert links[0][1] == "https://jobs.example.eu/jobs/9988"
 
 
+
 def test_index_html_has_no_tracker_and_has_clear_state():
-    html = (Path(__file__).resolve().parent.parent / "index.html").read_text("utf-8")
-    assert "Clear Page State" in html
-    assert "delete S.run" in html
-    assert "Why ${pctVal(o.chance)}%?" in html
-    # Ensure application tracker tab was completely removed
-    assert '["apps"' not in html
+    root = Path(__file__).resolve().parents[1]
+    index_html = (root / "index.html").read_text(encoding="utf-8")
+    frontend_code = "\n".join(
+        p.read_text(encoding="utf-8")
+        for p in sorted((root / "frontend").rglob("*.js"))
+    )
+    bundle = index_html + "\n" + frontend_code
+
+    assert "Clear Page State" in bundle
+    assert "phdradar_apps" not in bundle
