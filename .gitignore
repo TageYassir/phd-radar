@@ -16,3 +16,4 @@ Thumbs.db
 pytest.ini
 setup_tests.sh
 setup.sh
+setup_frontend.sh

@@ -6,6 +6,7 @@ import httpx
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from .config_store import (
     DATA, DB, ENV_FILE, LOCK, PRIVACY_LOG, ROOT, VERSION,
     all_cvs_context, cfg, ensure_sources, extract_cv_text,
@@ -20,6 +21,9 @@ from .scraper import (
 
 app = FastAPI()
 HEALTH = {}
+
+
+app.mount("/frontend", StaticFiles(directory=ROOT / "frontend"), name="frontend")
 
 
 @app.get("/")
