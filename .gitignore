@@ -17,3 +17,9 @@ pytest.ini
 setup_tests.sh
 setup.sh
 setup_frontend.sh
+integrate_outreach.sh
+backend/api.py.bak
+frontend/core/state.js.bak
+frontend/views/contacts.js.bak
+frontend/views/offers.js.bak
+frontend/views/report.js.bak

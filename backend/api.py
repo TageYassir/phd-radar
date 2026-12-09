@@ -2,11 +2,15 @@ from __future__ import annotations
 import hashlib, json, re, threading, traceback
 from pathlib import Path
 from urllib.parse import urlparse
+
 import httpx
 from bs4 import BeautifulSoup
+
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+
+from .outreach_routes import router as outreach_router
 from .config_store import (
     DATA, DB, ENV_FILE, LOCK, PRIVACY_LOG, ROOT, VERSION,
     all_cvs_context, cfg, ensure_sources, extract_cv_text,
@@ -22,8 +26,14 @@ from .scraper import (
 app = FastAPI()
 HEALTH = {}
 
-
 app.mount("/frontend", StaticFiles(directory=ROOT / "frontend"), name="frontend")
+
+app.include_router(outreach_router)
+
+
+@app.get("/outreach")
+async def outreach_page():
+    return FileResponse(ROOT / "outreach.html")
 
 
 @app.get("/")

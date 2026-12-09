@@ -18,6 +18,6 @@ export function renderContactsView(go) {
       OState.checkpoint.targetUni = c.org || "";
       persistOutreach();
     }
-    go("outreach");
+    window.open("/outreach", "_blank");
   }));
 }

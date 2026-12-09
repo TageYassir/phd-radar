@@ -1,7 +1,6 @@
 export const TABS = [
   ["dash", "Offers"],
   ["detail", "Report"],
-  ["outreach", "Outreach & A4 CV"],
   ["profile", "Profile & CVs"],
   ["src", "Sources"],
   ["contacts", "Contacts"]

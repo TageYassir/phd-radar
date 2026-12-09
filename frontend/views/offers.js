@@ -94,7 +94,7 @@ export function renderOffersView(go) {
       OState.checkpoint.cvTargetDesc = (offer.description_text || "").slice(0, 1200);
       persistOutreach();
     }
-    go("outreach");
+    window.open("/outreach", "_blank");
   }));
 
   document.querySelectorAll("tr.row").forEach(r => (r.onclick = () => { S.cur = r.dataset.id; go("detail"); }));

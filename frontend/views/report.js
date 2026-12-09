@@ -34,7 +34,7 @@ export function renderReportView(go) {
     OState.checkpoint.targetField = o.title || "";
     OState.checkpoint.cvTargetDesc = (o.description_text || "").slice(0, 1200);
     persistOutreach();
-    go("outreach");
+    window.open("/outreach", "_blank");
   };
   $("#whyBtn").onclick = async () => {
     toast("Generating score explanation...");
