@@ -1,6 +1,7 @@
 import { OState, hydrateOutreachFromBackend, syncCheckpointFromDOM, persistOutreach } from "./state.js";
 import { api } from "../core/api.js";
 import { $, esc } from "../core/utils.js";
+import { renderNavbar } from "../components/navbar.js";
 import { bindGmailEvents } from "./gmail.js";
 import { bindAnalyzerEvents } from "./analyzer.js";
 import { renderContactsTable, bindTrackerEvents } from "./tracker.js";
@@ -8,6 +9,26 @@ import { renderEmail, bindEmailComposerEvents } from "./email_composer.js";
 import { bindLetterEvents } from "./letters.js";
 import { renderCvPreview, bindCvEvents } from "./cv_builder.js";
 import { bindProfileEvents } from "./profile.js";
+
+const OUTREACH_MODULES = [
+  { id: "outreachSubTab", label: "Email & tracker" },
+  { id: "lettersSubTab", label: "Motivation letters" },
+  { id: "cvSubTab", label: "A4 CV builder" },
+  { id: "profileSubTab", label: "Profile & data" }
+];
+
+function activateModule(moduleId) {
+  OState.activeSubTab = moduleId;
+  document.querySelectorAll(".tab-content").forEach(el => {
+    el.classList.toggle("active", el.id === moduleId);
+  });
+  document.querySelectorAll("[data-outreach-module]").forEach(el => {
+    const active = el.dataset.outreachModule === moduleId;
+    el.classList.toggle("on", active);
+    if (active) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  });
+}
 
 function applyQueryParams() {
   const q = new URLSearchParams(window.location.search);
@@ -25,20 +46,23 @@ async function renderApp() {
   const cp = OState.checkpoint;
   const diag = await api("/diagnostics");
   const activeProvider = diag?.ai ? `${diag.ai.provider.toUpperCase()} (${diag.ai.model})` : "Backend AI (.env)";
+  renderNavbar(tab => {
+    document.cookie = `phdradar_tab=${tab};path=/;max-age=2592000`;
+    window.location.href = "/";
+  }, {
+    activeOutreach: true,
+    outreachModules: OUTREACH_MODULES,
+    activeModule: OState.activeSubTab,
+    onModuleNavigate: activateModule
+  });
 
   $("#outreachRoot").innerHTML = `
-    <header>
-      <div>
-        <h1>PhD Outreach, Gmail Auto-Follow-Up &amp; A4 CV Command Center</h1>
-        <div class="sub">Powered by PhD-Radar Backend (${esc(activeProvider)}) • Exact Two-Column A4 CV • Gmail 7-Day Auto-Draft</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <a href="/" style="color:#6ea8fe;font-size:12.5px;text-decoration:none;border:1px solid #2a3344;padding:6px 11px;border-radius:7px;">← Back to PhD-Radar</a>
-        <div class="tabs">
-          <button class="tab-btn ${OState.activeSubTab === "outreachSubTab" ? "active" : ""}" data-sub="outreachSubTab">1. Offer Analyzer &amp; Emails</button>
-          <button class="tab-btn ${OState.activeSubTab === "lettersSubTab" ? "active" : ""}" data-sub="lettersSubTab">2. Motivation &amp; Admission Letters</button>
-          <button class="tab-btn ${OState.activeSubTab === "cvSubTab" ? "active" : ""}" data-sub="cvSubTab">3. A4 CV Builder (Exact Layout)</button>
-          <button class="tab-btn ${OState.activeSubTab === "profileSubTab" ? "active" : ""}" data-sub="profileSubTab">4. Outreach Profile &amp; JSON</button>
+    <header class="studio-header">
+      <div class="studio-brand">
+        <div>
+          <p class="eyebrow">APPLICATION WORKSPACE</p>
+          <h1>PhD Outreach</h1>
+          <div class="sub">AI-assisted applications, follow-ups, motivation letters, and print-ready CVs.</div>
         </div>
       </div>
     </header>
@@ -252,16 +276,6 @@ async function renderApp() {
       </div>
     </div>
   `;
-
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.onclick = () => {
-      OState.activeSubTab = btn.dataset.sub;
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
-      $(`#${OState.activeSubTab}`).classList.add("active");
-      btn.classList.add("active");
-    };
-  });
 
   $("#backendModelSelect").oninput = syncCheckpointFromDOM;
   $("#fastTemplateMode").onchange = syncCheckpointFromDOM;

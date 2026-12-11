@@ -23,3 +23,5 @@ frontend/core/state.js.bak
 frontend/views/contacts.js.bak
 frontend/views/offers.js.bak
 frontend/views/report.js.bak
+file_to_prompt.py
+next.txt

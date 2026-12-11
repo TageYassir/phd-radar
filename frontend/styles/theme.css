@@ -1,0 +1,19 @@
+:root {
+  color-scheme: light;
+  --app-bg: #f3f0fa;
+  --app-surface: #fff;
+  --app-ink: #241d38;
+  --app-muted: #766f88;
+  --app-border: #e5e0ef;
+  --app-primary: #704bd8;
+  --app-primary-strong: #5633b7;
+  --app-primary-soft: #eee9fc;
+  --app-accent: #f2a06f;
+  --app-sidebar: #211936;
+  --app-sidebar-text: #cbc3df;
+  --app-success: #21836c;
+  --app-warning: #a96824;
+  --app-danger: #b44757;
+  --app-shadow: 0 16px 42px rgb(44 31 79 / 7%);
+  --app-font: Inter, "Segoe UI", system-ui, sans-serif;
+}

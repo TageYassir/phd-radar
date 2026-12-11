@@ -1,4 +1,4 @@
-import { S, OState, clearPageState, persistOutreach } from "../core/state.js";
+import { S, OState, persistOutreach } from "../core/state.js";
 import { api } from "../core/api.js";
 import { $, esc, days, dlBadge, pctVal, meter, dlFile, toast } from "../core/utils.js";
 import { runCardHtml, bindRunCard } from "../components/crawl-banner.js";
@@ -25,14 +25,24 @@ export function renderOffersView(go) {
   const soon = S.offers.filter(o => { const n = days(o.deadline); return n !== null && n >= 0 && n <= 14; }).length;
   const thr = S.env.threshold || 50;
   const hi = S.offers.filter(o => pctVal(o.chance) >= thr).length;
-  const th = (k, l) => `<th data-s="${k}">${l}${S.f.sort === k ? (S.f.dir < 0 ? " ▾" : " ▴") : ""}</th>`;
   const activeModel = S.env.provider === "gemini" ? S.env.gemini_model : S.env.provider === "openai" ? S.env.openai_model : S.env.model;
 
-  $("#app").innerHTML = `<div class="bar" style="justify-content:space-between"><h1>Offers <small class="mut" style="font:13px sans-serif">.env AI: <b>${esc(S.env.provider)}</b> (${esc(activeModel)})</small></h1><button class="b warn" id="clearTopBtn">Clear Page State</button></div>
+  $("#app").innerHTML = `<div class="page-heading">
+    <div><p class="eyebrow">PhD opportunity finder</p><h1>Research dashboard</h1>
+      <p class="page-subtitle">Discover funded PhD opportunities, compare your fit, and keep every next step in one place.</p>
+    </div>
+    <div class="heading-context"><span class="status-dot"></span><span>AI scoring</span><b>${esc(S.env.provider)}</b><span>·</span><span>${esc(activeModel)}</span></div>
+  </div>
   ${runCardHtml()}
-  <div class="grid" style="margin-bottom:14px"><div class="card"><div class="stat">${S.offers.length}</div>offers stored</div><div class="card"><div class="stat">${hi}</div>above ${thr}% acceptance</div><div class="card"><div class="stat ${soon ? "warn" : ""}">${soon}</div>deadlines within 14 days</div></div>
-  <div class="bar">
-    <input id="q" placeholder="Search: spark and azure, -java (press /)" value="${esc(S.f.q)}" style="min-width:220px">
+  <div class="metrics-grid">
+    <div class="metric-card"><span class="metric-label">Opportunities saved</span><div class="stat">${S.offers.length}</div><span class="metric-hint">Across all tracked sources</span></div>
+    <div class="metric-card"><span class="metric-label">Strong profile match</span><div class="stat metric-accent">${hi}</div><span class="metric-hint">At or above ${thr}% predicted fit</span></div>
+    <div class="metric-card"><span class="metric-label">Closing soon</span><div class="stat ${soon ? "warn" : ""}">${soon}</div><span class="metric-hint">Deadlines in the next 14 days</span></div>
+  </div>
+  <section class="filter-panel">
+    <div class="filter-heading"><h2>Find your next opportunity</h2><span class="filter-count">${L.length} of ${S.offers.length} shown</span></div>
+    <div class="bar">
+    <input id="q" placeholder="Search terms: spark and azure, -java (press /)" value="${esc(S.f.q)}">
     <select id="fcat"><option value="">All categories (${S.offers.length})</option>${[...new Set(S.offers.map(o => o.category || "Other STEM"))].map(v => `<option value="${esc(v)}" ${S.f.cat === v ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
     <select id="fc"><option value="">All countries</option>${opt("country")}</select>
     <select id="ft"><option value="">All programs</option>${opt("program_type")}</select>
@@ -41,19 +51,34 @@ export function renderOffersView(go) {
     <button class="b p" id="score">Score % (Fast)</button>
     <button class="b" id="reset">Clear DB offers</button>
     <button class="b" id="ics">Deadlines .ics</button>
+    </div>
+  </section>
+  <div class="results-heading">
+    <div><p class="eyebrow">YOUR SHORTLIST</p><h2>Opportunities</h2></div>
+    <div class="results-tools"><span class="filter-count">${L.length} results</span>
+      <label for="offerSort">Sort by</label>
+      <select id="offerSort">
+        ${[["chance", "Predicted fit"], ["deadline", "Deadline"], ["title", "Title"], ["country", "Country"], ["category", "Category"]].map(([key, label]) => `<option value="${key}" ${S.f.sort === key ? "selected" : ""}>${label}</option>`).join("")}
+      </select>
+      <button class="b sort-direction" id="sortDirection" aria-label="Toggle sort direction">${S.f.dir < 0 ? "↓" : "↑"}</button>
+    </div>
   </div>
-  <div class="tw"><table><thead><tr>${th("title", "Offer")}${th("category", "Category")}${th("country", "Country")}${th("deadline", "Deadline")}${th("chance", "Accepted %")}<th>Action</th></tr></thead><tbody>
-  ${L.map(o => `<tr class="row" data-id="${o.id}">
-    <td><b>${esc(o.title)}</b><br><span class="mut">${[o.industry_partner, o.institution, o.city].filter(Boolean).map(esc).join(" · ") || esc(o.source)}</span></td>
-    <td><span class="chip">${esc(o.category || "Other STEM")}</span></td>
-    <td>${esc(o.country)}</td>
-    <td>${dlBadge(o)}</td>
-    <td>${meter(o.chance)} <button class="b why-btn" data-wid="${o.id}" style="padding:2px 7px;font-size:12px;margin-left:6px">Why ${pctVal(o.chance)}%?</button></td>
-    <td><button class="b p outreach-btn" data-oid="${o.id}" style="padding:2px 8px;font-size:12px">Draft Email & CV</button></td>
-  </tr>`).join("") || '<tr><td colspan="6" class="mut">No offers match. Run research or adjust filters.</td></tr>'}</tbody></table></div>`;
+  <div class="opportunity-grid">
+  ${L.map(o => `<article class="opportunity-card">
+    <div class="offer-card-top"><span class="chip">${esc(o.category || "Other STEM")}</span>${dlBadge(o)}</div>
+    <h3><button class="offer-title detail-btn" data-id="${o.id}">${esc(o.title)}</button></h3>
+    <p class="offer-institution">${[o.industry_partner, o.institution, o.city].filter(Boolean).map(esc).join(" · ") || esc(o.source)}</p>
+    <div class="offer-meta"><span>${esc(o.country || "Location not listed")}</span><span>${esc(o.program_type || "PhD opportunity")}</span></div>
+    <div class="offer-fit"><div class="fit-heading"><span>Predicted profile fit</span><strong>${pctVal(o.chance)}%</strong></div>${meter(o.chance)}</div>
+    <div class="offer-actions">
+      <button class="b p outreach-btn" data-oid="${o.id}">Prepare outreach</button>
+      <button class="b detail-btn" data-id="${o.id}">View details</button>
+      <button class="b why-btn" data-wid="${o.id}">Why ${pctVal(o.chance)}%?</button>
+    </div>
+  </article>`).join("") || '<div class="empty-state"><span class="empty-mark">✳</span><h3>No matching opportunities</h3><p>Start a research run or adjust your filters to fill your shortlist.</p></div>'}
+  </div>`;
 
   bindRunCard(() => { if (S.tab === "dash") renderOffersView(go); });
-  $("#clearTopBtn").onclick = clearPageState;
 
   $("#q").oninput = () => {
     S.f.q = $("#q").value;
@@ -68,12 +93,8 @@ export function renderOffersView(go) {
   $("#fm").onchange = e => { S.f.min = +e.target.value || 0; renderOffersView(go); };
   $("#fe").onchange = e => { S.f.hideExp = e.target.checked; renderOffersView(go); };
 
-  document.querySelectorAll("th[data-s]").forEach(h => (h.onclick = () => {
-    const k = h.dataset.s;
-    S.f.dir = S.f.sort === k ? -S.f.dir : -1;
-    S.f.sort = k;
-    renderOffersView(go);
-  }));
+  $("#offerSort").onchange = e => { S.f.sort = e.target.value; renderOffersView(go); };
+  $("#sortDirection").onclick = () => { S.f.dir *= -1; renderOffersView(go); };
 
   document.querySelectorAll(".why-btn").forEach(b => (b.onclick = e => {
     e.stopPropagation();
@@ -97,7 +118,11 @@ export function renderOffersView(go) {
     window.open("/outreach", "_blank");
   }));
 
-  document.querySelectorAll("tr.row").forEach(r => (r.onclick = () => { S.cur = r.dataset.id; go("detail"); }));
+  document.querySelectorAll(".detail-btn").forEach(b => (b.onclick = e => {
+    e.stopPropagation();
+    S.cur = b.dataset.id;
+    go("detail");
+  }));
 
   $("#score").onclick = async () => {
     const cfgS = await api("/settings");

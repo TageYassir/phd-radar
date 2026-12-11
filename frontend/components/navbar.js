@@ -1,19 +1,59 @@
 import { S, TABS, clearPageState } from "../core/state.js";
 import { $ } from "../core/utils.js";
 
-export function renderNavbar(onNavigate) {
+export function renderNavbar(onNavigate, {
+  activeOutreach = false,
+  outreachModules = [],
+  activeModule = "",
+  onModuleNavigate = () => {}
+} = {}) {
   const nav = $("#nav");
-  nav.innerHTML =
-    '<div class="logo">PhD<i>·</i>Radar</div>' +
-    TABS.map((t, i) => `<button data-t="${t[0]}" class="${S.tab === t[0] ? "on" : ""}" title="Key ${i + 1}">${t[1]}</button>`).join("") +
-    '<button id="outreachNavBtn" title="Open PhD Outreach & A4 CV">Outreach &amp; A4 CV</button>' +
-    '<div style="margin-top:auto;padding-top:12px"><button id="clearStateNav" class="b warn" style="width:100%;font-size:12px">Clear Page State</button></div>';
+  const brand = activeOutreach ? "PhD Outreach" : "PhD·Radar";
+  const icons = { dash: "⌂", detail: "↗", profile: "◉", src: "⌘", contacts: "◎" };
+  const groups = [
+    { label: "Research", tabs: ["dash", "detail"] },
+    { label: "Workspace", tabs: ["profile", "src", "contacts"] }
+  ];
+  nav.innerHTML = `
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">⌁</span>
+      <span class="logo-copy"><span>${brand}</span><small>${activeOutreach ? "Application workspace" : "Research workspace"}</small></span>
+    </div>
+    ${!activeOutreach ? groups.map(group => `
+      <div class="nav-group">
+        <div class="nav-label">${group.label}</div>
+        ${group.tabs.map(key => {
+          const tab = TABS.find(item => item[0] === key);
+          const index = TABS.indexOf(tab) + 1;
+          const active = !activeOutreach && S.tab === tab[0];
+          return `<button data-t="${tab[0]}" class="${active ? "on" : ""}" title="${tab[1]} · shortcut ${index}" ${active ? 'aria-current="page"' : ""}><span class="nav-icon" aria-hidden="true">${icons[tab[0]]}</span>${tab[1]}</button>`;
+        }).join("")}
+      </div>
+    `).join("") : ""}
+    ${outreachModules.length ? `
+      <div class="nav-group">
+        <div class="nav-label">Outreach</div>
+        ${outreachModules.map((module, index) => `
+          <button class="module-nav-btn ${activeModule === module.id ? "on" : ""}" data-outreach-module="${module.id}" ${activeModule === module.id ? 'aria-current="page"' : ""}>
+            <span class="nav-icon" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>${module.label}
+          </button>
+        `).join("")}
+      </div>
+    ` : ""}
+    <div class="nav-footer">
+      <button id="outreachNavBtn" class="outreach-link ${activeOutreach ? "on" : ""}" title="${activeOutreach ? "Back to PhD Radar" : "Open outreach studio"}" ${activeOutreach ? 'aria-current="page"' : ""}><span class="nav-icon" aria-hidden="true">${activeOutreach ? "⌂" : "✉"}</span>${activeOutreach ? "PhD Radar" : "Outreach studio"}</button>
+      ${activeOutreach ? "" : '<button id="clearStateNav" title="Clear saved page state">Clear page state</button>'}
+    </div>
+  `;
 
   nav.querySelectorAll("button[data-t]").forEach(btn => {
     btn.onclick = () => onNavigate(btn.dataset.t);
   });
+  nav.querySelectorAll("button[data-outreach-module]").forEach(btn => {
+    btn.onclick = () => onModuleNavigate(btn.dataset.outreachModule);
+  });
   $("#outreachNavBtn").onclick = () => {
-    window.location.href = "/outreach";
+    window.location.href = activeOutreach ? "/" : "/outreach";
   };
-  $("#clearStateNav").onclick = clearPageState;
+  $("#clearStateNav")?.addEventListener("click", clearPageState);
 }
