@@ -46,6 +46,7 @@ nav {
   background: var(--side);
   color: #fff;
   box-shadow: 8px 0 32px rgb(31 22 58 / 12%);
+  transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
 }
 
 nav .logo {
@@ -151,6 +152,7 @@ main {
   max-width: 1720px;
   margin: 0 auto;
   padding: clamp(24px, 4vw, 54px) clamp(20px, 4.2vw, 64px) 60px;
+  transition: padding 0.35s ease;
 }
 
 .page-heading {
@@ -327,68 +329,59 @@ label { display: block; margin: 9px 0 4px; color: var(--mut); font-size: .82rem;
 #run .bar { align-items: center; }
 #run .chip { font-size: .72rem; }
 
-@media (max-width: 980px) {
-  main { padding-inline: 25px; }
-  .heading-context { display: none; }
-  .opportunity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* --- PREMIUM FLOATING SIDEBAR TOGGLE --- */
+
+.sidebar-toggle {
+  position: fixed;
+  top: 24px; /* Aligns with the logo vertically */
+  left: 260px; /* Default position when sidebar is OPEN */
+  z-index: 100; /* Must be higher than the nav's z-index (20) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--ln);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgb(31 22 58 / 10%);
+  cursor: pointer;
+  transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1), 
+              background 0.2s, 
+              color 0.2s, 
+              transform 0.15s,
+              box-shadow 0.2s;
 }
 
+/* Hover effect for the button */
+.sidebar-toggle:hover {
+  background: var(--ac);
+  color: #fff;
+  border-color: var(--ac);
+  transform: scale(1.08);
+  box-shadow: 0 6px 16px rgb(112 75 216 / 30%);
+}
+
+.sidebar-toggle:active {
+  transform: scale(0.95);
+}
+
+/* THE COLLAPSED STATE */
+body.sidebar-collapsed nav {
+  margin-left: -312px; /* Pulls the 312px sidebar out of view */
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Slide the button to the left edge of the screen when closed */
+body.sidebar-collapsed .sidebar-toggle {
+  left: 24px;
+}
+
+/* Hide the toggle button on mobile devices (since mobile has a top-bar layout) */
 @media (max-width: 700px) {
-  body { display: block; }
-  nav {
-    position: sticky;
-    top: 0;
-    width: 100%;
-    height: auto;
-    max-height: none;
-    padding: 10px 12px 9px;
-    overflow: visible;
-    box-shadow: 0 6px 20px rgb(17 43 44 / 12%);
+  .sidebar-toggle {
+    display: none;
   }
-  nav .logo { padding: 0 3px 9px; font-size: 1rem; }
-  nav .logo-mark { width: 30px; height: 30px; border-radius: 9px; font-size: .95rem; }
-  nav .logo-copy small { display: none; }
-  nav .nav-group {
-    display: flex;
-    gap: 4px;
-    margin: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  nav .nav-group::-webkit-scrollbar { display: none; }
-  nav .nav-label { display: none; }
-  nav button { width: auto; min-height: 38px; flex: none; gap: 6px; padding: 7px 10px; font-size: .78rem; white-space: nowrap; }
-  nav button .nav-icon { width: auto; font-size: .9rem; }
-  nav button.on { box-shadow: inset 0 -2px var(--app-accent); }
-  nav .nav-footer { display: flex; gap: 5px; border: 0; padding: 7px 0 0; }
-  nav .nav-footer .outreach-link { min-height: 33px; }
-  nav .nav-footer #clearStateNav { width: auto !important; min-height: 33px; margin: 0; padding-inline: 9px; font-size: .72rem !important; }
-  main { padding: 27px 16px 42px; }
-  .page-heading { align-items: flex-start; margin-bottom: 20px; }
-  .page-subtitle { font-size: .84rem; }
-  .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .metric-card { min-height: 108px; padding: 14px 12px; }
-  .metric-label { font-size: .68rem; }
-  .stat { font-size: 1.65rem; }
-  .metric-hint { font-size: .66rem; }
-  .card { padding: 16px; }
-  .filter-panel { padding: 14px; }
-  .filter-panel .bar > * { max-width: 100%; }
-  .filter-panel #q { min-width: 100%; }
-  .tw { margin-inline: -1px; }
-  .results-heading { align-items: flex-start; flex-direction: column; }
-  .results-tools { width: 100%; }
-  .results-tools .filter-count { margin-right: auto; }
-  .opportunity-grid { grid-template-columns: 1fr; }
-  .opportunity-card { padding: 16px; }
-}
-
-@media (max-width: 420px) {
-  nav button { padding-inline: 8px; }
-  nav .nav-footer .outreach-link { flex: 1; justify-content: center; }
-  .metrics-grid { grid-template-columns: 1fr; }
-  .metric-card { min-height: auto; }
-  .metric-card .stat { display: inline-block; margin-right: 7px; }
-  .metric-hint { display: inline-block; }
-  .results-tools { flex-wrap: wrap; }
 }

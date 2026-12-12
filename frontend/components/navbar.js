@@ -1,6 +1,9 @@
 import { S, TABS, clearPageState } from "../core/state.js";
 import { $ } from "../core/utils.js";
 
+const HAMBURGER_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>`;
+const CHEVRON_LEFT_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
+
 export function renderNavbar(onNavigate, {
   activeOutreach = false,
   outreachModules = [],
@@ -14,6 +17,16 @@ export function renderNavbar(onNavigate, {
     { label: "Research", tabs: ["dash", "detail"] },
     { label: "Workspace", tabs: ["profile", "src", "contacts"] }
   ];
+  
+  // Check if the sidebar was previously collapsed
+  const isCollapsed = localStorage.getItem("sidebar-collapsed") === "true";
+  if (isCollapsed) {
+    document.body.classList.add("sidebar-collapsed");
+  } else {
+    document.body.classList.remove("sidebar-collapsed");
+  }
+
+  // 1. Render the navigation links inside the sidebar
   nav.innerHTML = `
     <div class="logo">
       <span class="logo-mark" aria-hidden="true">⌁</span>
@@ -46,6 +59,28 @@ export function renderNavbar(onNavigate, {
     </div>
   `;
 
+  // 2. Create the floating toggle button OUTSIDE the sidebar so it never disappears
+  let toggleBtn = $("#sidebarToggle");
+  if (!toggleBtn) {
+    toggleBtn = document.createElement("button");
+    toggleBtn.id = "sidebarToggle";
+    toggleBtn.className = "sidebar-toggle";
+    toggleBtn.title = "Toggle Sidebar";
+    document.body.appendChild(toggleBtn); // Append to body, not nav
+  }
+  
+  // Set the icon based on current state
+  toggleBtn.innerHTML = isCollapsed ? HAMBURGER_SVG : CHEVRON_LEFT_SVG;
+
+  // 3. Toggle Logic
+  toggleBtn.onclick = () => {
+    document.body.classList.toggle("sidebar-collapsed");
+    const collapsed = document.body.classList.contains("sidebar-collapsed");
+    localStorage.setItem("sidebar-collapsed", collapsed);
+    toggleBtn.innerHTML = collapsed ? HAMBURGER_SVG : CHEVRON_LEFT_SVG;
+  };
+
+  // Original navigation logic
   nav.querySelectorAll("button[data-t]").forEach(btn => {
     btn.onclick = () => onNavigate(btn.dataset.t);
   });
